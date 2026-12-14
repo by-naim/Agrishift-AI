@@ -11,6 +11,8 @@ from app.services.auth_service import get_current_user
 
 router = APIRouter()
 
+CLEARABLE_FIELDS = {"area", "soil_type", "current_crop", "planting_date"}
+
 
 @router.post("", response_model=FarmOut, status_code=status.HTTP_201_CREATED)
 def create_farm(
@@ -105,7 +107,12 @@ def update_farm(
 
     update_data = payload.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        if value is not None:
+        if value is None:
+            # Optional details can be cleared with an explicit null; required ones cannot.
+            if field in CLEARABLE_FIELDS:
+                setattr(farm, field, None)
+            continue
+        if True:
             if field in ("latitude", "longitude"):
                 setattr(farm, field, round(value, 4))
             elif isinstance(value, str):

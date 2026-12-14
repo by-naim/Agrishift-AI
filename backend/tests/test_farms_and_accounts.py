@@ -88,3 +88,12 @@ def test_farms_are_private_to_their_owner(client: TestClient):
     assert client.delete(f"/api/farms/{fid}", headers=hb).status_code == 404
     assert client.get("/api/farms", headers=hb).json() == []
     assert client.get("/api/farms").status_code == 401
+
+
+def test_optional_farm_fields_can_be_cleared(client: TestClient):
+    register(client)
+    h = token(client)
+    fid = client.post("/api/farms", json=FARM, headers=h).json()["id"]
+    body = client.put(f"/api/farms/{fid}", json={"soil_type": None, "farm_name": None}, headers=h).json()
+    assert body["soil_type"] is None
+    assert body["farm_name"] == "North Plot"
