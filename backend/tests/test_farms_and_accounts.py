@@ -1,0 +1,18 @@
+"""Account rules and farm CRUD (create, list, read, update, delete, ownership)."""
+from starlette.testclient import TestClient
+
+
+def register(client, email="farmer@example.com", password="StrongPass123", name="Rahim Uddin"):
+    return client.post("/api/auth/register", json={"name": name, "email": email, "password": password})
+
+
+def token(client, email="farmer@example.com", password="StrongPass123"):
+    r = client.post("/api/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_email_is_case_insensitive(client: TestClient):
+    assert register(client, email="Rahim@Example.com").status_code == 201
+    assert register(client, email="rahim@example.com").status_code == 400
+    token(client, email="RAHIM@example.COM")

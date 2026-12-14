@@ -1,11 +1,17 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from datetime import datetime
+
+
+def _lower_email(v: str) -> str:
+    return v.strip().lower()
 
 
 class UserCreate(BaseModel):
     name: str
     email: EmailStr
     password: str
+
+    _email = field_validator("email")(lambda cls, v: _lower_email(v))
 
 
 class UserOut(BaseModel):
@@ -27,3 +33,5 @@ class Token(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+    _email = field_validator("email")(lambda cls, v: _lower_email(v))
