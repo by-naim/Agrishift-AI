@@ -76,3 +76,15 @@ def test_farm_crud_round_trip(client: TestClient):
     assert updated["current_crop"] == "maize" and updated["soil_type"] == "Loam"
     assert client.delete(f"/api/farms/{fid}", headers=h).status_code == 200
     assert client.get(f"/api/farms/{fid}", headers=h).status_code == 404
+
+
+def test_farms_are_private_to_their_owner(client: TestClient):
+    register(client, email="a@example.com")
+    register(client, email="b@example.com")
+    ha, hb = token(client, email="a@example.com"), token(client, email="b@example.com")
+    fid = client.post("/api/farms", json=FARM, headers=ha).json()["id"]
+    assert client.get(f"/api/farms/{fid}", headers=hb).status_code == 404
+    assert client.put(f"/api/farms/{fid}", json={"farm_name": "Mine now"}, headers=hb).status_code == 404
+    assert client.delete(f"/api/farms/{fid}", headers=hb).status_code == 404
+    assert client.get("/api/farms", headers=hb).json() == []
+    assert client.get("/api/farms").status_code == 401
