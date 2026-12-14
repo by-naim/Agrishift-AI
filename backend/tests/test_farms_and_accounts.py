@@ -97,3 +97,11 @@ def test_optional_farm_fields_can_be_cleared(client: TestClient):
     body = client.put(f"/api/farms/{fid}", json={"soil_type": None, "farm_name": None}, headers=h).json()
     assert body["soil_type"] is None
     assert body["farm_name"] == "North Plot"
+
+
+def test_blank_farm_names_are_rejected(client: TestClient):
+    register(client)
+    h = token(client)
+    assert client.post("/api/farms", json={**FARM, "farm_name": "   "}, headers=h).status_code == 422
+    fid = client.post("/api/farms", json=FARM, headers=h).json()["id"]
+    assert client.put(f"/api/farms/{fid}", json={"district": "  "}, headers=h).status_code == 422

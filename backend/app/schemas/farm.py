@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 from datetime import date, datetime
 
@@ -15,8 +15,14 @@ class FarmBase(BaseModel):
     planting_date: Optional[date] = Field(None, description="Planting / sowing date (YYYY-MM-DD)")
 
 
+def _not_blank(v):
+    if v is not None and len(v.strip()) < 2:
+        raise ValueError("must have at least 2 non-space characters")
+    return v
+
+
 class FarmCreate(FarmBase):
-    pass
+    _names = field_validator("farm_name", "district")(lambda cls, v: _not_blank(v))
 
 
 class FarmUpdate(BaseModel):
@@ -29,6 +35,8 @@ class FarmUpdate(BaseModel):
     soil_type: Optional[str] = Field(None, max_length=50)
     current_crop: Optional[str] = Field(None, max_length=50)
     planting_date: Optional[date] = None
+
+    _names = field_validator("farm_name", "district")(lambda cls, v: _not_blank(v))
 
 
 class FarmOut(FarmBase):
