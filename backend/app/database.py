@@ -4,10 +4,14 @@ from sqlalchemy.orm import sessionmaker
 from app.config import settings
 
 # SQLite (dev তে সহজ, production এ PostgreSQL দিতে পারো)
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False}  # SQLite এর জন্য দরকার
-)
+def engine_options(url: str) -> dict:
+    """check_same_thread শুধু SQLite বোঝে; PostgreSQL driver এই option পেলে connect করতে পারে না।"""
+    if url.startswith("sqlite"):
+        return {"connect_args": {"check_same_thread": False}}
+    return {"pool_pre_ping": True}
+
+
+engine = create_engine(settings.DATABASE_URL, **engine_options(settings.DATABASE_URL))
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
