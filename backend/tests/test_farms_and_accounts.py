@@ -57,3 +57,22 @@ def test_swagger_form_login(client: TestClient):
     register(client)
     r = client.post("/api/auth/token", data={"username": "farmer@example.com", "password": "StrongPass123"})
     assert r.status_code == 200 and r.json()["token_type"] == "bearer"
+
+
+FARM = {"farm_name": "North Plot", "district": "Bogura", "latitude": 24.84651, "longitude": 89.37729, "area": 3, "soil_type": "Loam", "current_crop": "wheat"}
+
+
+def test_farm_crud_round_trip(client: TestClient):
+    register(client)
+    h = token(client)
+    created = client.post("/api/farms", json=FARM, headers=h)
+    assert created.status_code == 201
+    farm = created.json()
+    assert (farm["latitude"], farm["longitude"]) == (24.8465, 89.3773)
+    fid = farm["id"]
+    assert [f["id"] for f in client.get("/api/farms", headers=h).json()] == [fid]
+    assert client.get(f"/api/farms/{fid}", headers=h).json()["farm_name"] == "North Plot"
+    updated = client.put(f"/api/farms/{fid}", json={"current_crop": " maize "}, headers=h).json()
+    assert updated["current_crop"] == "maize" and updated["soil_type"] == "Loam"
+    assert client.delete(f"/api/farms/{fid}", headers=h).status_code == 200
+    assert client.get(f"/api/farms/{fid}", headers=h).status_code == 404
