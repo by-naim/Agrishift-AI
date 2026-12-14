@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.database import get_db
 from app.models.user import User
@@ -112,15 +112,14 @@ def update_farm(
             if field in CLEARABLE_FIELDS:
                 setattr(farm, field, None)
             continue
-        if True:
-            if field in ("latitude", "longitude"):
-                setattr(farm, field, round(value, 4))
-            elif isinstance(value, str):
-                setattr(farm, field, value.strip())
-            else:
-                setattr(farm, field, value)
+        if field in ("latitude", "longitude"):
+            setattr(farm, field, round(value, 4))
+        elif isinstance(value, str):
+            setattr(farm, field, value.strip())
+        else:
+            setattr(farm, field, value)
 
-    farm.updated_at = datetime.utcnow()
+    farm.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(farm)
     return farm
