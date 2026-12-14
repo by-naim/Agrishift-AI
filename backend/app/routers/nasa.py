@@ -16,6 +16,22 @@ router = APIRouter()
 PRIMARY_DISTRICTS = ["bogura", "rangpur", "dinajpur", "rajshahi", "sylhet"]
 
 
+def _check_location(district: Optional[str], lat: Optional[float], lon: Optional[float]) -> Optional[str]:
+    """Validate a district name or a lat/lon pair; returns the district to use."""
+    if (lat is None) != (lon is None):
+        raise HTTPException(status_code=400, detail="Both latitude and longitude must be provided together.")
+    if lat is not None:
+        if not (-90.0 <= lat <= 90.0):
+            raise HTTPException(status_code=400, detail=f"Invalid latitude: {lat}. Range must be between -90.0 and 90.0.")
+        if not (-180.0 <= lon <= 180.0):
+            raise HTTPException(status_code=400, detail=f"Invalid longitude: {lon}. Range must be between -180.0 and 180.0.")
+        return district
+    district = district or "bogura"
+    if district.lower().strip() not in DISTRICT_COORDS:
+        raise HTTPException(status_code=400, detail=f"Unknown district '{district}'. Available: {PRIMARY_DISTRICTS}")
+    return district
+
+
 @router.get("/districts")
 def list_districts():
     """Available Bangladesh agricultural monitoring districts."""
@@ -42,31 +58,7 @@ async def get_climate_data(
     উদাহরণ (District): GET /api/nasa/climate?district=bogura&start=2024-01-01&end=2024-03-31
     উদাহরণ (Coordinates): GET /api/nasa/climate?latitude=24.8465&longitude=89.3773
     """
-    if (lat is None) != (lon is None):
-        raise HTTPException(
-            status_code=400,
-            detail="Both latitude and longitude must be provided together.",
-        )
-    if lat is not None and lon is not None:
-        if not (-90.0 <= lat <= 90.0):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Invalid latitude: {lat}. Range must be between -90.0 and 90.0.",
-            )
-        if not (-180.0 <= lon <= 180.0):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Invalid longitude: {lon}. Range must be between -180.0 and 180.0.",
-            )
-    else:
-        if not district:
-            district = "bogura"
-        norm_district = district.lower().strip()
-        if norm_district not in DISTRICT_COORDS:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Unknown district '{district}'. Available: {PRIMARY_DISTRICTS}",
-            )
+    district = _check_location(district, lat, lon)
 
     try:
         result = await fetch_nasa_power_data(district=district, lat=lat, lon=lon, start=start, end=end)
@@ -87,31 +79,7 @@ async def get_climate_summary(
     end:      Optional[date] = Query(default=None),
 ):
     """Daily data ছাড়া শুধু summary statistics (district অথবা coordinates)।"""
-    if (lat is None) != (lon is None):
-        raise HTTPException(
-            status_code=400,
-            detail="Both latitude and longitude must be provided together.",
-        )
-    if lat is not None and lon is not None:
-        if not (-90.0 <= lat <= 90.0):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Invalid latitude: {lat}. Range must be between -90.0 and 90.0.",
-            )
-        if not (-180.0 <= lon <= 180.0):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Invalid longitude: {lon}. Range must be between -180.0 and 180.0.",
-            )
-    else:
-        if not district:
-            district = "bogura"
-        norm_district = district.lower().strip()
-        if norm_district not in DISTRICT_COORDS:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Unknown district '{district}'. Available: {PRIMARY_DISTRICTS}",
-            )
+    district = _check_location(district, lat, lon)
 
     try:
         result = await fetch_nasa_power_data(district=district, lat=lat, lon=lon, start=start, end=end)
