@@ -15,15 +15,24 @@ router = APIRouter()
 
 # ── Schemas ────────────────────────────────────────────────────────────────────
 
+# Physically possible ranges for Bangladesh daily NASA POWER values.
+TEMP = dict(ge=-10.0, le=55.0)
+RAIN = dict(ge=0.0, le=1000.0)
+PERCENT = dict(ge=0.0, le=100.0)
+SOIL = dict(ge=0.0, le=100.0)      # fraction 0-1 or percent 0-100
+SOLAR = dict(ge=0.0, le=40.0)
+WIND = dict(ge=0.0, le=60.0)
+
+
 class PredictionInput(BaseModel):
     district:      str               # e.g. "bogura", "rangpur", "dinajpur", "rajshahi"
     crop:          str               # "rice", "wheat", "maize", "jute", "potato", "mustard"
-    temp_avg:      float
-    precipitation: float
-    humidity:      float
-    soil_moisture: float
-    solar_rad:     Optional[float] = None
-    wind_speed:    Optional[float] = None
+    temp_avg:      float = Field(..., **TEMP)
+    precipitation: float = Field(..., **RAIN)
+    humidity:      float = Field(..., **PERCENT)
+    soil_moisture: float = Field(..., **SOIL)
+    solar_rad:     Optional[float] = Field(None, **SOLAR)
+    wind_speed:    Optional[float] = Field(None, **WIND)
 
 
 class CropFactorScores(BaseModel):

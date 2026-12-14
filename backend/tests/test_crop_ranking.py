@@ -188,3 +188,11 @@ def test_unknown_crop_is_rejected(client: TestClient):
     r = client.post("/api/predictions/crop-suitability", json=payload)
     assert r.status_code == 422
     assert "banana" in r.json()["detail"]
+
+
+
+def test_crop_suitability_rejects_impossible_climate(client: TestClient):
+    base = {"district": "bogura", "crop": "rice", "temp_avg": 25, "precipitation": 3,
+            "humidity": 70, "soil_moisture": 0.5}
+    for field, bad in (("humidity", 500), ("precipitation", -50), ("temp_avg", 90), ("soil_moisture", -1)):
+        assert client.post("/api/predictions/crop-suitability", json={**base, field: bad}).status_code == 422, field
