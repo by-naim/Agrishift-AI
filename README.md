@@ -345,13 +345,18 @@ Key variables:
 * `SECRET_KEY`: Random 32+ character key for JWT signatures.
 * `DATABASE_URL`: `sqlite:///./agrishift.db` (or PostgreSQL connection string).
 * `NASA_POWER_BASE_URL`: `https://power.larc.nasa.gov/api/temporal/daily/point`.
+* `NASA_TIMEOUT_SECONDS`: seconds to wait for NASA POWER (default `30`; one retry on timeout or 5xx).
+* `NASA_CACHE_SECONDS`: seconds to reuse an identical NASA POWER answer (default `3600`, `0` = off).
+* `CORS_ORIGINS`: comma-separated frontend origins allowed besides localhost, e.g. `https://agrishift.example.org`.
+
+In production the backend refuses to start with a placeholder or short `SECRET_KEY` (including the value in `.env.example`).
 
 ### Frontend Configuration (`.env`)
 Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```
-* `VITE_API_URL`: `http://localhost:8000` (points to the FastAPI backend).
+* `VITE_API_BASE_URL`: `http://localhost:8000` (points to the FastAPI backend; `VITE_API_URL` still works as a fallback).
 
 ---
 
