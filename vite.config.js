@@ -12,7 +12,7 @@ export default defineConfig({
       output: {
         // Split large libraries out of the app bundle so they cache separately.
         manualChunks: {
-          react: ['react', 'react-dom'],
+          react: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'],
           maps: ['leaflet', 'react-leaflet'],
           charts: ['recharts'],
           motion: ['framer-motion'],
