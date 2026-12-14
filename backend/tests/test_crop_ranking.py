@@ -204,3 +204,13 @@ def test_rank_crops_rejects_impossible_climate(client: TestClient):
     assert client.post("/api/predictions/rank-crops", json=base).status_code == 200
     assert client.post("/api/predictions/rank-crops", json={**base, "precipitation": -50}).status_code == 422
     assert client.post("/api/predictions/rank-crops", json={**base, "humidity": 101}).status_code == 422
+
+
+
+def test_rank_crops_is_sorted_and_ranked(client: TestClient):
+    r = client.post("/api/predictions/rank-crops",
+                    json={"temp_avg": 18, "precipitation": 0.5, "humidity": 60, "soil_moisture": 0.4}).json()
+    scores = [x["score"] for x in r["recommendations"]]
+    assert scores == sorted(scores, reverse=True)
+    assert [x["rank"] for x in r["recommendations"]] == list(range(1, len(scores) + 1))
+    assert r["best_crop"] == r["recommendations"][0]["crop"]
