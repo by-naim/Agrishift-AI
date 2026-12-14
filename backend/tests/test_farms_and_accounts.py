@@ -27,3 +27,16 @@ def test_registration_needs_a_name_and_a_real_password(client: TestClient):
 def test_password_longer_than_bcrypt_limit_is_rejected(client: TestClient):
     long_pw = "ক" * 30  # 90 bytes in UTF-8
     assert register(client, password=long_pw).status_code == 422
+
+
+def test_inactive_user_cannot_log_in_or_use_a_token(client: TestClient, db_session):
+    from app.models.user import User
+
+    register(client)
+    headers = token(client)
+    user = db_session.query(User).filter(User.email == "farmer@example.com").one()
+    user.is_active = False
+    db_session.commit()
+    assert client.get("/api/auth/me", headers=headers).status_code == 401
+    r = client.post("/api/auth/login", json={"email": "farmer@example.com", "password": "StrongPass123"})
+    assert r.status_code == 401
