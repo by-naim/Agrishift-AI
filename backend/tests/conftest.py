@@ -16,6 +16,15 @@ from app.database import Base, get_db
 from main import app
 
 
+@pytest.fixture(autouse=True)
+def _fresh_nasa_cache():
+    """Every test starts with an empty NASA POWER cache."""
+    from app.services.nasa_service import clear_cache
+    clear_cache()
+    yield
+    clear_cache()
+
+
 @pytest.fixture(scope="session")
 def test_engine():
     """Isolated in-memory SQLite database for test execution."""

@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     # NASA POWER API (public access for AG community)
     NASA_POWER_BASE_URL: str = "https://power.larc.nasa.gov/api/temporal/daily/point"
     NASA_TIMEOUT_SECONDS: float = 30.0
+    NASA_CACHE_SECONDS: int = 3600  # daily data changes slowly; 0 turns the cache off
 
     # North Bengal default coordinates (Bogura agricultural center)
     NORTH_BENGAL_LAT: float = 24.8465

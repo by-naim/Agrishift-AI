@@ -39,3 +39,13 @@ async def test_client_errors_are_not_retried(monkeypatch):
     with patch("httpx.AsyncClient", return_value=client), pytest.raises(httpx.HTTPStatusError):
         await nasa_service.fetch_nasa_power_data(district="dinajpur")
     assert client.get.call_count == 1
+
+
+async def test_same_request_is_served_from_cache(mock_nasa_raw_json):
+    client = _client([_ok(mock_nasa_raw_json), _ok(mock_nasa_raw_json)])
+    with patch("httpx.AsyncClient", return_value=client):
+        first = await nasa_service.fetch_nasa_power_data(district="sylhet")
+        second = await nasa_service.fetch_nasa_power_data(district="sylhet")
+        await nasa_service.fetch_nasa_power_data(district="rajshahi")
+    assert client.get.call_count == 2
+    assert first == second
