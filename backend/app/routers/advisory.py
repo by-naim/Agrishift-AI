@@ -9,6 +9,7 @@ Serves actionable, explainable farmer advisories across:
 - Sowing Timing
 """
 
+import httpx
 from fastapi import APIRouter, Query, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
@@ -59,6 +60,9 @@ async def get_farmer_advisories(
             crop=crop,
         )
         return res
+    except (httpx.HTTPError, KeyError) as e:
+        # NASA POWER was unreachable or answered with something unexpected.
+        raise HTTPException(status_code=502, detail=f"NASA POWER data unavailable for {district}: {e}")
     except Exception as e:
         raise HTTPException(
             status_code=500,
