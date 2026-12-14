@@ -40,3 +40,14 @@ def test_inactive_user_cannot_log_in_or_use_a_token(client: TestClient, db_sessi
     assert client.get("/api/auth/me", headers=headers).status_code == 401
     r = client.post("/api/auth/login", json={"email": "farmer@example.com", "password": "StrongPass123"})
     assert r.status_code == 401
+
+
+def test_token_expiry_is_in_the_future_in_utc():
+    import time
+    from jose import jwt
+    from app.config import settings
+    from app.services.auth_service import create_access_token
+
+    claims = jwt.decode(create_access_token({"sub": "a@b.com"}), settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    left = claims["exp"] - time.time()
+    assert 0 < left <= settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60 + 5
