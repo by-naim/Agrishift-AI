@@ -214,3 +214,12 @@ def test_rank_crops_is_sorted_and_ranked(client: TestClient):
     assert scores == sorted(scores, reverse=True)
     assert [x["rank"] for x in r["recommendations"]] == list(range(1, len(scores) + 1))
     assert r["best_crop"] == r["recommendations"][0]["crop"]
+
+
+
+def test_ml_request_without_model_says_it_fell_back(client: TestClient, monkeypatch):
+    import app.routers.predictions as pred
+    monkeypatch.setattr(pred, "rank_crops_ml", lambda **kw: None)
+    r = client.post("/api/predictions/rank-crops",
+                    json={"temp_avg": 25, "precipitation": 3, "humidity": 70, "soil_moisture": 0.5, "use_ml": True}).json()
+    assert r["engine"] == "rule_based" and "not available" in r["note"]

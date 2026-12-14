@@ -96,6 +96,7 @@ class RankCropsResponse(BaseModel):
     climate_snapshot:          Dict[str, Any]
     recommendations:           List[CropRecommendationItem]
     global_feature_importance: Optional[Dict[str, float]] = None
+    note:                      Optional[str] = None
 
 
 # ── Routes ─────────────────────────────────────────────────────────────────────
@@ -141,6 +142,9 @@ def rank_candidate_crops(data: RankCropsInput):
         wind_speed=data.wind_speed,
     )
     res["district"] = loc
+    if data.use_ml:
+        res["note"] = ("The RandomForest model file is not available on this server, "
+                       "so the rule-based engine answered instead.")
     return res
 
 
