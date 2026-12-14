@@ -420,20 +420,25 @@ pytest backend/tests/ -v
 
 | Method | Endpoint | Description | Auth |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Service health status (`{"status": "ok"}`) | Public |
-| `POST` | `/api/auth/register` | Register new user account | Public |
-| `POST` | `/api/auth/login` | Authenticate and obtain JWT access token | Public |
+| `GET`, `HEAD` | `/health` | Service health status (`{"status": "ok"}`) | Public |
+| `POST` | `/api/auth/register` | Register (name ≥ 2 chars, password 8–72 bytes, email case-insensitive) | Public |
+| `POST` | `/api/auth/login` | Authenticate with JSON and obtain a JWT access token | Public |
+| `POST` | `/api/auth/token` | Same login as an OAuth2 form, used by Swagger's Authorize button | Public |
 | `GET` | `/api/auth/me` | Fetch authenticated user profile | Bearer JWT |
 | `GET` | `/api/nasa/districts` | List Bangladesh monitoring districts & coordinates | Public |
-| `GET` | `/api/nasa/climate` | Query daily NASA POWER observations by district | Public |
-| `GET` | `/api/nasa/climate/coords` | Query daily NASA observations by lat/lon | Public |
-| `POST` | `/api/predictions/rank-crops` | Rank candidate crops with factor suitability | Public |
+| `GET` | `/api/nasa/climate` | Daily NASA POWER observations by `district` or by `latitude` + `longitude` (max 366 days, no future dates) | Public |
+| `GET` | `/api/nasa/climate/summary` | Summary statistics only, same parameters | Public |
+| `POST` | `/api/predictions/rank-crops` | Rank candidate crops with factor suitability (inputs range-checked) | Public |
+| `POST` | `/api/predictions/crop-suitability` | Score one supported crop; unknown crops get 422 | Public |
 | `GET` | `/api/risk/climate` | Evaluate Drought, Flood, and Heat Stress risks | Public |
 | `GET` | `/api/advisory/farmer` | Generate bilingual actionable farmer advisories | Public |
 | `GET` | `/api/farms` | List all saved farms for authenticated user | Bearer JWT |
+| `GET` | `/api/farms/{id}` | Read one of your farms | Bearer JWT |
 | `POST` | `/api/farms` | Create a new farm record | Bearer JWT |
-| `PUT` | `/api/farms/{id}` | Update existing farm parameters | Bearer JWT |
+| `PUT` | `/api/farms/{id}` | Update a farm; `null` clears area, soil type, crop or planting date | Bearer JWT |
 | `DELETE` | `/api/farms/{id}` | Remove a farm record | Bearer JWT |
+
+When NASA POWER is unreachable, the NASA, risk and advisory endpoints answer `502 Bad Gateway`.
 
 ---
 
