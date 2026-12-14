@@ -9,7 +9,7 @@ alembic==1.13.3           # DB migrations (পরে দরকার হবে)
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
+bcrypt>=4.0,<5  # used directly by auth_service (passlib was never imported)
 
 # ── Config ────────────────────────────────────────────────────────────────────
 pydantic-settings==2.5.2
@@ -24,7 +24,4 @@ numpy==1.26.4
 scikit-learn==1.5.2
 joblib==1.4.2             # model save/load (.pkl)
 
-# ── Testing ───────────────────────────────────────────────────────────────────
-pytest>=8.0.0
-pytest-asyncio>=0.23.0
 
