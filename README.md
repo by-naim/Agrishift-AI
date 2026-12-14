@@ -191,6 +191,8 @@ The ML pipeline (`ml/train_model.py`) evaluates multiple model families against 
 * **Validation Methodology:** Stratified train/test split (80/20) with 5-fold cross-validation.
 * **Leakage Prevention:** Pipeline encapsulating `StandardScaler`, `OneHotEncoder`, and classifier parameters fitted exclusively on training data without data contamination.
 * **Artifact Metadata:** Serialized metadata JSON (`backend/ml_models/model_metadata.json`) recording training date, feature names, confusion matrix, precision, recall, and F1 scores.
+* **What the 99.6 % test accuracy means:** the test rows are drawn from the same rule ranges as the training rows, so the score shows that the classifier learned those rules back. It is not a measure of how well it predicts real harvests.
+* **Model files are not in Git:** `*.pkl` and `*.joblib` are ignored. Run `python ml/train_model.py` on the server to create them; until then `use_ml=true` answers with the rule engine and a `note` saying so.
 
 ---
 
