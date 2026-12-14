@@ -2,6 +2,8 @@
 
 > **A climate-smart agricultural intelligence and decision support platform translating NASA Earth observation data into localized, actionable crop advisory for Bangladesh.**
 
+[![backend](https://github.com/naimNB/Agrishift-AI/actions/workflows/backend.yml/badge.svg)](https://github.com/naimNB/Agrishift-AI/actions/workflows/backend.yml)
+[![frontend](https://github.com/naimNB/Agrishift-AI/actions/workflows/frontend.yml/badge.svg)](https://github.com/naimNB/Agrishift-AI/actions/workflows/frontend.yml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/Frontend-React_19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Bundler-Vite_7-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
