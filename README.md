@@ -472,6 +472,23 @@ When presenting or demonstrating AgriShift AI:
 
 ---
 
+## Review Fixes (December 2026)
+
+Found while reviewing the code; each fix has a test.
+
+| Area | Problem | Fix |
+| :--- | :--- | :--- |
+| Security | The `SECRET_KEY` from `backend/.env.example` passed the production check | Placeholder keys are rejected |
+| Auth | Same email with different capitals made two accounts; empty names and 1-character passwords were accepted; passwords over 72 bytes were silently cut | Lower-case emails, name and length rules |
+| Auth | Deactivated users kept access; Swagger's Authorize always failed | `is_active` checked; `/api/auth/token` form login |
+| Frontend | JWTs were decoded with `atob`, which fails on base64url, so some users were logged out on reload | `src/utils/jwt.js` |
+| Predictions | Unknown crops were scored with rice's profile; impossible climate values were accepted | 422 with the supported list; range checks |
+| Farms | Optional fields could not be cleared; names of spaces were accepted; no tests | `null` clears; blank names rejected; CRUD and ownership tests |
+| Database | PostgreSQL URLs got a SQLite-only option; SQLite ignored `ON DELETE CASCADE` | Per-database options; foreign keys on |
+| NASA POWER | Outages showed as 500 in risk/advisory; no retry; every view re-fetched | 502, one retry, 1-hour cache, request limits |
+| Deployment | CORS allowed only localhost; HEAD /health gave 405 | `CORS_ORIGINS`; HEAD supported |
+| Build | One 1.17 MB JavaScript bundle | Vendor chunks, app chunk 250 kB |
+
 ## 24. Remaining Limitations & Future Roadmap
 
 ### Current Limitations
