@@ -141,6 +141,12 @@ def predict_crop_suitability(data: PredictionInput):
     Evaluates suitability for a single crop (legacy endpoint preserved).
     """
     crop = data.crop.lower().strip()
+    if crop not in CANDIDATE_CROPS:
+        # The engine silently fell back to rice's profile for unknown crops.
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown crop '{data.crop}'. Supported: {', '.join(CANDIDATE_CROPS)}",
+        )
     eval_res = evaluate_crop_agronomic(
         crop=crop,
         temp_avg=data.temp_avg,

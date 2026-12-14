@@ -179,3 +179,12 @@ def test_rank_crops_missing_fields_validation(client: TestClient):
     """Verifies that missing essential climate variables triggers 422 Unprocessable Entity."""
     response = client.post("/api/predictions/rank-crops", json={"location": "bogura"})
     assert response.status_code == 422
+
+
+
+def test_unknown_crop_is_rejected(client: TestClient):
+    payload = {"district": "bogura", "crop": "banana", "temp_avg": 25, "precipitation": 3,
+               "humidity": 70, "soil_moisture": 0.5}
+    r = client.post("/api/predictions/crop-suitability", json=payload)
+    assert r.status_code == 422
+    assert "banana" in r.json()["detail"]
