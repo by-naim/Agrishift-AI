@@ -99,13 +99,13 @@ The platform is organized into a decoupled, modern client-server topology:
 ### Phase 11: Automated Testing Suite Implementation
 1. **Frontend Testing (Vitest + RTL):**
    - Configured `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, and `jsdom`.
-   - Built 14 API service tests (`src/test/api.test.js`) and 9 component tests (`src/test/components.test.jsx`).
+   - API service tests (`src/test/api.test.js`), component tests (`src/test/components.test.jsx`), JWT decoding (`src/test/jwt.test.js`) and the shared backend URL (`src/test/apiBase.test.js`): 38 tests.
    - Validated loading skeletons, error states, risk cards, candidate crops, factor scores, and district selection.
 2. **Backend Testing (pytest):**
    - Configured `pytest` and `pytest-asyncio` with in-memory SQLite transactions (`conftest.py`).
    - Mocked all external NASA POWER requests using `unittest.mock.AsyncMock`.
-   - Built 39 pytest tests across health, auth, NASA parsing, crop ranking, climate risk, and advisory engines.
-   - Result: **62/62 tests passing** across the entire application.
+   - 73 pytest tests across health, auth and account rules, farm CRUD and ownership, NASA parsing, retry and cache, crop ranking and input validation, climate risk, advisories, upstream errors and configuration.
+   - Result: **111/111 tests passing** (73 backend, 38 frontend). GitHub Actions runs both suites on every push.
 
 ---
 
