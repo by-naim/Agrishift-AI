@@ -22,3 +22,8 @@ def test_registration_needs_a_name_and_a_real_password(client: TestClient):
     assert register(client, name="   ").status_code == 422
     assert register(client, password="1234567").status_code == 422
     assert register(client).status_code == 201
+
+
+def test_password_longer_than_bcrypt_limit_is_rejected(client: TestClient):
+    long_pw = "ক" * 30  # 90 bytes in UTF-8
+    assert register(client, password=long_pw).status_code == 422

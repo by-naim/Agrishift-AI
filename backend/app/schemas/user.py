@@ -13,6 +13,14 @@ class UserCreate(BaseModel):
 
     _email = field_validator("email")(lambda cls, v: _lower_email(v))
 
+    @field_validator("password")
+    @classmethod
+    def _password_fits_bcrypt(cls, v: str) -> str:
+        # bcrypt only reads the first 72 bytes; longer passwords would be silently cut.
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Password must be at most 72 bytes")
+        return v
+
     @field_validator("name")
     @classmethod
     def _name_not_blank(cls, v: str) -> str:
