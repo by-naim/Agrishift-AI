@@ -16,3 +16,9 @@ def test_email_is_case_insensitive(client: TestClient):
     assert register(client, email="Rahim@Example.com").status_code == 201
     assert register(client, email="rahim@example.com").status_code == 400
     token(client, email="RAHIM@example.COM")
+
+
+def test_registration_needs_a_name_and_a_real_password(client: TestClient):
+    assert register(client, name="   ").status_code == 422
+    assert register(client, password="1234567").status_code == 422
+    assert register(client).status_code == 201
