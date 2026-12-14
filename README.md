@@ -478,6 +478,8 @@ When presenting or demonstrating AgriShift AI:
 1. **Satellite Raster Feeds vs. Point Telemetry:** Point agroclimate observations are queried live from NASA POWER. High-resolution raster imagery overlays in modal dialogues remain prototype demonstrations.
 2. **Synthetic Dataset & Lack of Empirical Validation:** ML training was performed on a synthetic dataset generated from Bangladesh-oriented agronomic prototype rules rather than multi-decade ground-truth yield records. The system does not claim empirical field validation.
 3. **Soil Nutrient Testing:** Soil parameters are derived from regional Agro-Ecological Zones rather than real-time NPK/pH laboratory test kits.
+4. **Large videos in Git:** the five background videos in `src/assets/` total about 120 MB (one is 45 MB), which makes cloning slow and is close to GitHub's 50 MB warning. Moving them to a CDN or Git LFS is recommended.
+5. **Single-process caches:** the NASA POWER cache lives in memory, so it is per worker and empty after a restart.
 
 ### Future Roadmap
 - [ ] **Direct GEE / GIBS Tile Ingestion:** Integrate Google Earth Engine for real-time 10m Sentinel-2 NDVI raster overlays.
