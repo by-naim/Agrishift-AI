@@ -9,7 +9,7 @@
 [![NASA POWER](https://img.shields.io/badge/Data-NASA_POWER_API-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://power.larc.nasa.gov/)
 [![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet_&_OSM-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests Passing](https://img.shields.io/badge/Tests-62_Passed-success?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org)
+[![Tests Passing](https://img.shields.io/badge/Tests-111_Passed-success?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org)
 
 ---
 
@@ -85,7 +85,7 @@ AgriShift AI bridges the gap between Earth observation data and smallholder deci
 * **Interactive Leaflet Map:** Bangladesh-centered interactive map with district jump points, reverse geocoding to the nearest monitoring hub, and coordinate validation.
 * **My Farm Management:** Secure CRUD management of farm profiles (area, soil type, crop, planting date) with one-click telemetry and recommendation runs.
 * **Dual Presentation Modes:** Supports standard high-contrast dark mode and immersive video background playback.
-* **Complete Automated Testing:** 62 automated unit and integration tests across Frontend (Vitest + RTL) and Backend (pytest).
+* **Complete Automated Testing:** 111 automated unit and integration tests across Frontend (Vitest + RTL) and Backend (pytest).
 
 ---
 
@@ -259,8 +259,8 @@ The main dashboard (`ClimateDashboard.jsx`) coordinates the full platform featur
 The codebase features comprehensive unit, integration, and component tests:
 
 ### Test Results
-* **Frontend Tests (Vitest + RTL):** **23 passed** (14 API service tests, 9 component & interaction tests).
-* **Backend Tests (pytest):** **39 passed** (health, auth, NASA parsing, crop ranking, climate risk, advisories).
+* **Frontend Tests (Vitest + RTL):** **38 passed** (API service, components and interactions, JWT decoding, shared backend URL).
+* **Backend Tests (pytest):** **73 passed** (health, auth and account rules, farm CRUD and ownership, NASA parsing, retry and cache, crop ranking and input validation, climate risk, advisories, upstream errors, configuration).
 * **External Mocking:** All external NASA POWER API calls are mocked using `unittest.mock` and `AsyncMock`. Automated tests run offline with zero external network dependencies.
 
 ```bash
@@ -452,7 +452,7 @@ When presenting or demonstrating AgriShift AI:
 6. **Farmer Actionable Advisories:** Highlight bilingual directives in English and Bangla with actionable priorities for irrigation and heat protection.
 7. **Interactive Farm Map:** Click a point anywhere on the Bangladesh map to capture exact coordinates and retrieve localized NASA climate telemetry.
 8. **My Farm Management:** Save a farm parcel (e.g., "Barind Maize Field"), run instant climate analysis, and edit farm details without requiring login.
-9. **Automated Testing Validation:** Demonstrate running `npm test` and `pytest backend/tests/ -v` showing 62/62 tests passing.
+9. **Automated Testing Validation:** Demonstrate running `npm test` and `pytest backend/tests/ -v` showing all 111 tests passing (73 backend, 38 frontend).
 
 ---
 
