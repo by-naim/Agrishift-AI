@@ -151,7 +151,7 @@ async def fetch_nasa_power_data(
         "format":     "JSON",
     }
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=settings.NASA_TIMEOUT_SECONDS) as client:
         response = await client.get(settings.NASA_POWER_BASE_URL, params=params)
         response.raise_for_status()
         raw = response.json()
