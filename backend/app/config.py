@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
 
+    # Extra browser origins allowed by CORS, comma separated (e.g. the deployed frontend URL)
+    CORS_ORIGINS: str = ""
+
     # NASA POWER API (public access for AG community)
     NASA_POWER_BASE_URL: str = "https://power.larc.nasa.gov/api/temporal/daily/point"
 

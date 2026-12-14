@@ -145,3 +145,16 @@ def test_get_current_user_unauthorized(client: TestClient):
 def test_health_answers_head_for_uptime_monitors(client: TestClient):
     assert client.head("/health").status_code == 200
     assert client.head("/").status_code == 200
+
+
+
+def test_cors_origins_setting_is_parsed():
+    from app.config import Settings
+    s = Settings(CORS_ORIGINS="https://agrishift.example.org/, https://demo.example.org")
+    origins = [o.strip().rstrip("/") for o in s.CORS_ORIGINS.split(",") if o.strip()]
+    assert origins == ["https://agrishift.example.org", "https://demo.example.org"]
+
+
+def test_localhost_origin_is_allowed(client: TestClient):
+    r = client.options("/health", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"

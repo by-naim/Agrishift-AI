@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from app.routers import nasa, auth, predictions, risk, advisory, farms
 from app.database import create_tables
+from app.config import settings
 
 
 @asynccontextmanager
@@ -29,6 +30,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        *[o.strip().rstrip("/") for o in settings.CORS_ORIGINS.split(",") if o.strip()],
     ],
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$",
     allow_credentials=True,
