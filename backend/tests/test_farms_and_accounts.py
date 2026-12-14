@@ -51,3 +51,9 @@ def test_token_expiry_is_in_the_future_in_utc():
     claims = jwt.decode(create_access_token({"sub": "a@b.com"}), settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     left = claims["exp"] - time.time()
     assert 0 < left <= settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60 + 5
+
+
+def test_swagger_form_login(client: TestClient):
+    register(client)
+    r = client.post("/api/auth/token", data={"username": "farmer@example.com", "password": "StrongPass123"})
+    assert r.status_code == 200 and r.json()["token_type"] == "bearer"

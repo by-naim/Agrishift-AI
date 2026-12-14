@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -43,6 +44,12 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         )
     token = create_access_token({"sub": user.email})
     return {"access_token": token}
+
+
+@router.post("/token", response_model=Token)
+def login_form(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Swagger UI-এর Authorize বোতামের জন্য form login (username = email)।"""
+    return login(LoginRequest(email=form.username, password=form.password), db)
 
 
 @router.get("/me", response_model=UserOut)
