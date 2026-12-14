@@ -450,7 +450,9 @@ When NASA POWER is unreachable, the NASA, risk and advisory endpoints answer `50
    ```bash
    gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
    ```
-4. **Frontend Static Hosting:** Build static assets with `npm run build` and serve via Nginx, Vercel, or AWS CloudFront with HTTP/2 and gzip/brotli compression.
+   (`pip install gunicorn` first; it is not in requirements.txt. Each worker keeps its own NASA cache.)
+4. **Docker:** `docker build -t agrishift-api backend && docker run -p 8000:8000 -e ENVIRONMENT=production -e SECRET_KEY=$(openssl rand -hex 32) agrishift-api`. Set `CORS_ORIGINS` to the frontend URL.
+5. **Frontend Static Hosting:** Build static assets with `npm run build` and serve via Nginx, Vercel, or AWS CloudFront with HTTP/2 and gzip/brotli compression.
 
 ---
 
