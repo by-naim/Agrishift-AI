@@ -154,7 +154,9 @@ pytest backend/tests/test_nasa_service.py -v
 2. **Never Commit Virtual Environments:** `venv/` and `backend/venv/` are strictly ignored.
 3. **Never Commit Databases:** `*.db` and `*.sqlite` are strictly ignored.
 4. **Never Commit Model Binaries:** `backend/ml_models/*.pkl` and `*.joblib` are ignored; only `model_metadata.json` is tracked.
-5. **Always Verify Git Status Before Committing:** Run `git status` to ensure only intended code and configuration files are staged.
+5. **Production Secret Check:** with `ENVIRONMENT=production` the backend refuses to start unless `SECRET_KEY` is random and at least 32 characters (`openssl rand -hex 32`); the `.env.example` value is rejected.
+6. **CORS:** allow the deployed frontend with `CORS_ORIGINS`; never use `*` together with credentials.
+7. **Always Verify Git Status Before Committing:** Run `git status` to ensure only intended code and configuration files are staged.
 
 ---
 
