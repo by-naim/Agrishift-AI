@@ -196,3 +196,11 @@ def test_crop_suitability_rejects_impossible_climate(client: TestClient):
             "humidity": 70, "soil_moisture": 0.5}
     for field, bad in (("humidity", 500), ("precipitation", -50), ("temp_avg", 90), ("soil_moisture", -1)):
         assert client.post("/api/predictions/crop-suitability", json={**base, field: bad}).status_code == 422, field
+
+
+
+def test_rank_crops_rejects_impossible_climate(client: TestClient):
+    base = {"temp_avg": 25, "precipitation": 3, "humidity": 70, "soil_moisture": 0.5}
+    assert client.post("/api/predictions/rank-crops", json=base).status_code == 200
+    assert client.post("/api/predictions/rank-crops", json={**base, "precipitation": -50}).status_code == 422
+    assert client.post("/api/predictions/rank-crops", json={**base, "humidity": 101}).status_code == 422

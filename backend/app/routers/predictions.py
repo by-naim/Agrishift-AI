@@ -60,12 +60,12 @@ class PredictionResult(BaseModel):
 class RankCropsInput(BaseModel):
     location:      Optional[str] = None
     district:      Optional[str] = "bogura"
-    temp_avg:      float = Field(..., description="Average ambient temperature in °C")
-    precipitation: float = Field(..., description="Daily precipitation in mm")
-    humidity:      float = Field(..., description="Relative humidity in %")
-    soil_moisture: float = Field(..., description="Root-zone soil moisture (fraction 0-1 or %)")
-    solar_rad:     Optional[float] = Field(None, description="Solar radiation in kWh/m²/day")
-    wind_speed:    Optional[float] = Field(None, description="Surface wind speed in m/s")
+    temp_avg:      float = Field(..., description="Average ambient temperature in °C", **TEMP)
+    precipitation: float = Field(..., description="Daily precipitation in mm", **RAIN)
+    humidity:      float = Field(..., description="Relative humidity in %", **PERCENT)
+    soil_moisture: float = Field(..., description="Root-zone soil moisture (fraction 0-1 or %)", **SOIL)
+    solar_rad:     Optional[float] = Field(None, description="Solar radiation in kWh/m²/day", **SOLAR)
+    wind_speed:    Optional[float] = Field(None, description="Surface wind speed in m/s", **WIND)
     use_ml:        bool = Field(False, description="Whether to evaluate using RandomForest classifier artifact")
 
 
