@@ -45,7 +45,7 @@ app.include_router(advisory.router,    prefix="/api/advisory",    tags=["Farmer 
 app.include_router(farms.router,       prefix="/api/farms",       tags=["Farms"])
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root():
     return {
         "message": "AgriShift AI Backend is running 🌾",
@@ -54,6 +54,6 @@ def root():
     }
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health_check():
     return {"status": "ok"}

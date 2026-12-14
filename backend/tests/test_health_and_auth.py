@@ -139,3 +139,9 @@ def test_get_current_user_unauthorized(client: TestClient):
     # Invalid token provided
     res2 = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid_garbage_token"})
     assert res2.status_code == 401
+
+
+
+def test_health_answers_head_for_uptime_monitors(client: TestClient):
+    assert client.head("/health").status_code == 200
+    assert client.head("/").status_code == 200
