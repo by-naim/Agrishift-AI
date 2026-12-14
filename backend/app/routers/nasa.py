@@ -16,6 +16,17 @@ router = APIRouter()
 PRIMARY_DISTRICTS = ["bogura", "rangpur", "dinajpur", "rajshahi", "sylhet"]
 
 
+MAX_RANGE_DAYS = 366
+
+
+def _check_dates(start: Optional[date], end: Optional[date]) -> None:
+    """NASA POWER daily requests get slow and heavy for long ranges; keep them to a year."""
+    if start and end and abs((end - start).days) > MAX_RANGE_DAYS:
+        raise HTTPException(status_code=400, detail=f"Date range is limited to {MAX_RANGE_DAYS} days.")
+    if end and end > date.today():
+        raise HTTPException(status_code=400, detail="end date cannot be in the future.")
+
+
 def _check_location(district: Optional[str], lat: Optional[float], lon: Optional[float]) -> Optional[str]:
     """Validate a district name or a lat/lon pair; returns the district to use."""
     if (lat is None) != (lon is None):
@@ -59,6 +70,7 @@ async def get_climate_data(
     উদাহরণ (Coordinates): GET /api/nasa/climate?latitude=24.8465&longitude=89.3773
     """
     district = _check_location(district, lat, lon)
+    _check_dates(start, end)
 
     try:
         result = await fetch_nasa_power_data(district=district, lat=lat, lon=lon, start=start, end=end)
@@ -80,6 +92,7 @@ async def get_climate_summary(
 ):
     """Daily data ছাড়া শুধু summary statistics (district অথবা coordinates)।"""
     district = _check_location(district, lat, lon)
+    _check_dates(start, end)
 
     try:
         result = await fetch_nasa_power_data(district=district, lat=lat, lon=lon, start=start, end=end)
