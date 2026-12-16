@@ -360,7 +360,7 @@ cp .env.example .env
 
 ### Step 1: Clone Repository
 ```bash
-git clone https://github.com/naimNB/blackbox.git
+git clone https://github.com/by-naim/blackbox.git
 cd blackbox
 ```
 
