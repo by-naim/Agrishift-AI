@@ -17,6 +17,9 @@ Public access (no API key required).
     - Sylhet   : lat=24.8949, lon=91.8687
 """
 
+import asyncio
+import copy
+import time
 import httpx
 from datetime import date, timedelta
 from typing import Optional
@@ -96,6 +99,28 @@ def validate_coordinates(lat: Optional[float], lon: Optional[float]) -> tuple[Op
     return round(lat_f, 4), round(lon_f, 4)
 
 
+_CACHE: dict[tuple, tuple[float, dict]] = {}
+
+
+def clear_cache() -> None:
+    _CACHE.clear()
+
+
+async def _get_with_retry(params: dict, attempts: int = 2) -> dict:
+    """GET NASA POWER; a timeout or a 5xx answer is tried once more before giving up."""
+    async with httpx.AsyncClient(timeout=settings.NASA_TIMEOUT_SECONDS) as client:
+        for attempt in range(1, attempts + 1):
+            try:
+                response = await client.get(settings.NASA_POWER_BASE_URL, params=params)
+                response.raise_for_status()
+                return response.json()
+            except (httpx.TimeoutException, httpx.HTTPStatusError) as exc:
+                server_side = isinstance(exc, httpx.TimeoutException) or exc.response.status_code >= 500
+                if attempt == attempts or not server_side:
+                    raise
+                await asyncio.sleep(0.5 * attempt)
+
+
 async def fetch_nasa_power_data(
     district: Optional[str] = None,
     lat: Optional[float] = None,
@@ -151,10 +176,14 @@ async def fetch_nasa_power_data(
         "format":     "JSON",
     }
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.get(settings.NASA_POWER_BASE_URL, params=params)
-        response.raise_for_status()
-        raw = response.json()
+    key = (actual_lat, actual_lon, params["start"], params["end"])
+    hit = _CACHE.get(key)
+    if hit and time.monotonic() - hit[0] < settings.NASA_CACHE_SECONDS:
+        raw = copy.deepcopy(hit[1])
+    else:
+        raw = await _get_with_retry(params)
+        if settings.NASA_CACHE_SECONDS > 0:
+            _CACHE[key] = (time.monotonic(), copy.deepcopy(raw))
 
     props = raw["properties"]["parameter"]
     dates = list(props.get("T2M", {}).keys())

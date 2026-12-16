@@ -2,6 +2,8 @@
 
 > **A climate-smart agricultural intelligence and decision support platform translating NASA Earth observation data into localized, actionable crop advisory for Bangladesh.**
 
+[![backend](https://github.com/naimNB/Agrishift-AI/actions/workflows/backend.yml/badge.svg)](https://github.com/naimNB/Agrishift-AI/actions/workflows/backend.yml)
+[![frontend](https://github.com/naimNB/Agrishift-AI/actions/workflows/frontend.yml/badge.svg)](https://github.com/naimNB/Agrishift-AI/actions/workflows/frontend.yml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/Frontend-React_19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Bundler-Vite_7-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
@@ -9,7 +11,7 @@
 [![NASA POWER](https://img.shields.io/badge/Data-NASA_POWER_API-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://power.larc.nasa.gov/)
 [![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![Leaflet](https://img.shields.io/badge/Maps-Leaflet_&_OSM-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests Passing](https://img.shields.io/badge/Tests-62_Passed-success?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org)
+[![Tests Passing](https://img.shields.io/badge/Tests-111_Passed-success?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org)
 
 ---
 
@@ -85,7 +87,7 @@ AgriShift AI bridges the gap between Earth observation data and smallholder deci
 * **Interactive Leaflet Map:** Bangladesh-centered interactive map with district jump points, reverse geocoding to the nearest monitoring hub, and coordinate validation.
 * **My Farm Management:** Secure CRUD management of farm profiles (area, soil type, crop, planting date) with one-click telemetry and recommendation runs.
 * **Dual Presentation Modes:** Supports standard high-contrast dark mode and immersive video background playback.
-* **Complete Automated Testing:** 62 automated unit and integration tests across Frontend (Vitest + RTL) and Backend (pytest).
+* **Complete Automated Testing:** 111 automated unit and integration tests across Frontend (Vitest + RTL) and Backend (pytest).
 
 ---
 
@@ -189,6 +191,8 @@ The ML pipeline (`ml/train_model.py`) evaluates multiple model families against 
 * **Validation Methodology:** Stratified train/test split (80/20) with 5-fold cross-validation.
 * **Leakage Prevention:** Pipeline encapsulating `StandardScaler`, `OneHotEncoder`, and classifier parameters fitted exclusively on training data without data contamination.
 * **Artifact Metadata:** Serialized metadata JSON (`backend/ml_models/model_metadata.json`) recording training date, feature names, confusion matrix, precision, recall, and F1 scores.
+* **What the 99.6 % test accuracy means:** the test rows are drawn from the same rule ranges as the training rows, so the score shows that the classifier learned those rules back. It is not a measure of how well it predicts real harvests.
+* **Model files are not in Git:** `*.pkl` and `*.joblib` are ignored. Run `python ml/train_model.py` on the server to create them; until then `use_ml=true` answers with the rule engine and a `note` saying so.
 
 ---
 
@@ -259,8 +263,8 @@ The main dashboard (`ClimateDashboard.jsx`) coordinates the full platform featur
 The codebase features comprehensive unit, integration, and component tests:
 
 ### Test Results
-* **Frontend Tests (Vitest + RTL):** **23 passed** (14 API service tests, 9 component & interaction tests).
-* **Backend Tests (pytest):** **39 passed** (health, auth, NASA parsing, crop ranking, climate risk, advisories).
+* **Frontend Tests (Vitest + RTL):** **38 passed** (API service, components and interactions, JWT decoding, shared backend URL).
+* **Backend Tests (pytest):** **73 passed** (health, auth and account rules, farm CRUD and ownership, NASA parsing, retry and cache, crop ranking and input validation, climate risk, advisories, upstream errors, configuration).
 * **External Mocking:** All external NASA POWER API calls are mocked using `unittest.mock` and `AsyncMock`. Automated tests run offline with zero external network dependencies.
 
 ```bash
@@ -341,13 +345,18 @@ Key variables:
 * `SECRET_KEY`: Random 32+ character key for JWT signatures.
 * `DATABASE_URL`: `sqlite:///./agrishift.db` (or PostgreSQL connection string).
 * `NASA_POWER_BASE_URL`: `https://power.larc.nasa.gov/api/temporal/daily/point`.
+* `NASA_TIMEOUT_SECONDS`: seconds to wait for NASA POWER (default `30`; one retry on timeout or 5xx).
+* `NASA_CACHE_SECONDS`: seconds to reuse an identical NASA POWER answer (default `3600`, `0` = off).
+* `CORS_ORIGINS`: comma-separated frontend origins allowed besides localhost, e.g. `https://agrishift.example.org`.
+
+In production the backend refuses to start with a placeholder or short `SECRET_KEY` (including the value in `.env.example`).
 
 ### Frontend Configuration (`.env`)
 Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```
-* `VITE_API_URL`: `http://localhost:8000` (points to the FastAPI backend).
+* `VITE_API_BASE_URL`: `http://localhost:8000` (points to the FastAPI backend; `VITE_API_URL` still works as a fallback).
 
 ---
 
@@ -411,20 +420,25 @@ pytest backend/tests/ -v
 
 | Method | Endpoint | Description | Auth |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Service health status (`{"status": "ok"}`) | Public |
-| `POST` | `/api/auth/register` | Register new user account | Public |
-| `POST` | `/api/auth/login` | Authenticate and obtain JWT access token | Public |
+| `GET`, `HEAD` | `/health` | Service health status (`{"status": "ok"}`) | Public |
+| `POST` | `/api/auth/register` | Register (name ≥ 2 chars, password 8–72 bytes, email case-insensitive) | Public |
+| `POST` | `/api/auth/login` | Authenticate with JSON and obtain a JWT access token | Public |
+| `POST` | `/api/auth/token` | Same login as an OAuth2 form, used by Swagger's Authorize button | Public |
 | `GET` | `/api/auth/me` | Fetch authenticated user profile | Bearer JWT |
 | `GET` | `/api/nasa/districts` | List Bangladesh monitoring districts & coordinates | Public |
-| `GET` | `/api/nasa/climate` | Query daily NASA POWER observations by district | Public |
-| `GET` | `/api/nasa/climate/coords` | Query daily NASA observations by lat/lon | Public |
-| `POST` | `/api/predictions/rank-crops` | Rank candidate crops with factor suitability | Public |
+| `GET` | `/api/nasa/climate` | Daily NASA POWER observations by `district` or by `latitude` + `longitude` (max 366 days, no future dates) | Public |
+| `GET` | `/api/nasa/climate/summary` | Summary statistics only, same parameters | Public |
+| `POST` | `/api/predictions/rank-crops` | Rank candidate crops with factor suitability (inputs range-checked) | Public |
+| `POST` | `/api/predictions/crop-suitability` | Score one supported crop; unknown crops get 422 | Public |
 | `GET` | `/api/risk/climate` | Evaluate Drought, Flood, and Heat Stress risks | Public |
 | `GET` | `/api/advisory/farmer` | Generate bilingual actionable farmer advisories | Public |
 | `GET` | `/api/farms` | List all saved farms for authenticated user | Bearer JWT |
+| `GET` | `/api/farms/{id}` | Read one of your farms | Bearer JWT |
 | `POST` | `/api/farms` | Create a new farm record | Bearer JWT |
-| `PUT` | `/api/farms/{id}` | Update existing farm parameters | Bearer JWT |
+| `PUT` | `/api/farms/{id}` | Update a farm; `null` clears area, soil type, crop or planting date | Bearer JWT |
 | `DELETE` | `/api/farms/{id}` | Remove a farm record | Bearer JWT |
+
+When NASA POWER is unreachable, the NASA, risk and advisory endpoints answer `502 Bad Gateway`.
 
 ---
 
@@ -436,7 +450,9 @@ pytest backend/tests/ -v
    ```bash
    gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
    ```
-4. **Frontend Static Hosting:** Build static assets with `npm run build` and serve via Nginx, Vercel, or AWS CloudFront with HTTP/2 and gzip/brotli compression.
+   (`pip install gunicorn` first; it is not in requirements.txt. Each worker keeps its own NASA cache.)
+4. **Docker:** `docker build -t agrishift-api backend && docker run -p 8000:8000 -e ENVIRONMENT=production -e SECRET_KEY=$(openssl rand -hex 32) agrishift-api`. Set `CORS_ORIGINS` to the frontend URL.
+5. **Frontend Static Hosting:** Build static assets with `npm run build` and serve via Nginx, Vercel, or AWS CloudFront with HTTP/2 and gzip/brotli compression.
 
 ---
 
@@ -452,9 +468,26 @@ When presenting or demonstrating AgriShift AI:
 6. **Farmer Actionable Advisories:** Highlight bilingual directives in English and Bangla with actionable priorities for irrigation and heat protection.
 7. **Interactive Farm Map:** Click a point anywhere on the Bangladesh map to capture exact coordinates and retrieve localized NASA climate telemetry.
 8. **My Farm Management:** Save a farm parcel (e.g., "Barind Maize Field"), run instant climate analysis, and edit farm details without requiring login.
-9. **Automated Testing Validation:** Demonstrate running `npm test` and `pytest backend/tests/ -v` showing 62/62 tests passing.
+9. **Automated Testing Validation:** Demonstrate running `npm test` and `pytest backend/tests/ -v` showing all 111 tests passing (73 backend, 38 frontend).
 
 ---
+
+## Review Fixes (December 2026)
+
+Found while reviewing the code; each fix has a test.
+
+| Area | Problem | Fix |
+| :--- | :--- | :--- |
+| Security | The `SECRET_KEY` from `backend/.env.example` passed the production check | Placeholder keys are rejected |
+| Auth | Same email with different capitals made two accounts; empty names and 1-character passwords were accepted; passwords over 72 bytes were silently cut | Lower-case emails, name and length rules |
+| Auth | Deactivated users kept access; Swagger's Authorize always failed | `is_active` checked; `/api/auth/token` form login |
+| Frontend | JWTs were decoded with `atob`, which fails on base64url, so some users were logged out on reload | `src/utils/jwt.js` |
+| Predictions | Unknown crops were scored with rice's profile; impossible climate values were accepted | 422 with the supported list; range checks |
+| Farms | Optional fields could not be cleared; names of spaces were accepted; no tests | `null` clears; blank names rejected; CRUD and ownership tests |
+| Database | PostgreSQL URLs got a SQLite-only option; SQLite ignored `ON DELETE CASCADE` | Per-database options; foreign keys on |
+| NASA POWER | Outages showed as 500 in risk/advisory; no retry; every view re-fetched | 502, one retry, 1-hour cache, request limits |
+| Deployment | CORS allowed only localhost; HEAD /health gave 405 | `CORS_ORIGINS`; HEAD supported |
+| Build | One 1.17 MB JavaScript bundle | Vendor chunks, app chunk 250 kB |
 
 ## 24. Remaining Limitations & Future Roadmap
 
@@ -462,6 +495,8 @@ When presenting or demonstrating AgriShift AI:
 1. **Satellite Raster Feeds vs. Point Telemetry:** Point agroclimate observations are queried live from NASA POWER. High-resolution raster imagery overlays in modal dialogues remain prototype demonstrations.
 2. **Synthetic Dataset & Lack of Empirical Validation:** ML training was performed on a synthetic dataset generated from Bangladesh-oriented agronomic prototype rules rather than multi-decade ground-truth yield records. The system does not claim empirical field validation.
 3. **Soil Nutrient Testing:** Soil parameters are derived from regional Agro-Ecological Zones rather than real-time NPK/pH laboratory test kits.
+4. **Large videos in Git:** the five background videos in `src/assets/` total about 120 MB (one is 45 MB), which makes cloning slow and is close to GitHub's 50 MB warning. Moving them to a CDN or Git LFS is recommended.
+5. **Single-process caches:** the NASA POWER cache lives in memory, so it is per worker and empty after a restart.
 
 ### Future Roadmap
 - [ ] **Direct GEE / GIBS Tile Ingestion:** Integrate Google Earth Engine for real-time 10m Sentinel-2 NDVI raster overlays.

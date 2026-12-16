@@ -3,7 +3,7 @@
  * Real ML API: POST /api/predictions/crop-suitability
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+import { API_BASE_URL as API_BASE } from "./api";
 
 /**
  * ML model দিয়ে crop suitability predict করে।

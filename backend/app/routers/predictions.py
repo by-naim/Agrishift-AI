@@ -15,15 +15,24 @@ router = APIRouter()
 
 # ── Schemas ────────────────────────────────────────────────────────────────────
 
+# Physically possible ranges for Bangladesh daily NASA POWER values.
+TEMP = dict(ge=-10.0, le=55.0)
+RAIN = dict(ge=0.0, le=1000.0)
+PERCENT = dict(ge=0.0, le=100.0)
+SOIL = dict(ge=0.0, le=100.0)      # fraction 0-1 or percent 0-100
+SOLAR = dict(ge=0.0, le=40.0)
+WIND = dict(ge=0.0, le=60.0)
+
+
 class PredictionInput(BaseModel):
     district:      str               # e.g. "bogura", "rangpur", "dinajpur", "rajshahi"
     crop:          str               # "rice", "wheat", "maize", "jute", "potato", "mustard"
-    temp_avg:      float
-    precipitation: float
-    humidity:      float
-    soil_moisture: float
-    solar_rad:     Optional[float] = None
-    wind_speed:    Optional[float] = None
+    temp_avg:      float = Field(..., **TEMP)
+    precipitation: float = Field(..., **RAIN)
+    humidity:      float = Field(..., **PERCENT)
+    soil_moisture: float = Field(..., **SOIL)
+    solar_rad:     Optional[float] = Field(None, **SOLAR)
+    wind_speed:    Optional[float] = Field(None, **WIND)
 
 
 class CropFactorScores(BaseModel):
@@ -51,12 +60,12 @@ class PredictionResult(BaseModel):
 class RankCropsInput(BaseModel):
     location:      Optional[str] = None
     district:      Optional[str] = "bogura"
-    temp_avg:      float = Field(..., description="Average ambient temperature in °C")
-    precipitation: float = Field(..., description="Daily precipitation in mm")
-    humidity:      float = Field(..., description="Relative humidity in %")
-    soil_moisture: float = Field(..., description="Root-zone soil moisture (fraction 0-1 or %)")
-    solar_rad:     Optional[float] = Field(None, description="Solar radiation in kWh/m²/day")
-    wind_speed:    Optional[float] = Field(None, description="Surface wind speed in m/s")
+    temp_avg:      float = Field(..., description="Average ambient temperature in °C", **TEMP)
+    precipitation: float = Field(..., description="Daily precipitation in mm", **RAIN)
+    humidity:      float = Field(..., description="Relative humidity in %", **PERCENT)
+    soil_moisture: float = Field(..., description="Root-zone soil moisture (fraction 0-1 or %)", **SOIL)
+    solar_rad:     Optional[float] = Field(None, description="Solar radiation in kWh/m²/day", **SOLAR)
+    wind_speed:    Optional[float] = Field(None, description="Surface wind speed in m/s", **WIND)
     use_ml:        bool = Field(False, description="Whether to evaluate using RandomForest classifier artifact")
 
 
@@ -87,6 +96,7 @@ class RankCropsResponse(BaseModel):
     climate_snapshot:          Dict[str, Any]
     recommendations:           List[CropRecommendationItem]
     global_feature_importance: Optional[Dict[str, float]] = None
+    note:                      Optional[str] = None
 
 
 # ── Routes ─────────────────────────────────────────────────────────────────────
@@ -132,6 +142,9 @@ def rank_candidate_crops(data: RankCropsInput):
         wind_speed=data.wind_speed,
     )
     res["district"] = loc
+    if data.use_ml:
+        res["note"] = ("The RandomForest model file is not available on this server, "
+                       "so the rule-based engine answered instead.")
     return res
 
 
@@ -141,6 +154,12 @@ def predict_crop_suitability(data: PredictionInput):
     Evaluates suitability for a single crop (legacy endpoint preserved).
     """
     crop = data.crop.lower().strip()
+    if crop not in CANDIDATE_CROPS:
+        # The engine silently fell back to rice's profile for unknown crops.
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown crop '{data.crop}'. Supported: {', '.join(CANDIDATE_CROPS)}",
+        )
     eval_res = evaluate_crop_agronomic(
         crop=crop,
         temp_avg=data.temp_avg,

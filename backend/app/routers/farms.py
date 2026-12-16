@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.database import get_db
 from app.models.user import User
@@ -10,6 +10,8 @@ from app.schemas.farm import FarmCreate, FarmUpdate, FarmOut
 from app.services.auth_service import get_current_user
 
 router = APIRouter()
+
+CLEARABLE_FIELDS = {"area", "soil_type", "current_crop", "planting_date"}
 
 
 @router.post("", response_model=FarmOut, status_code=status.HTTP_201_CREATED)
@@ -105,15 +107,19 @@ def update_farm(
 
     update_data = payload.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        if value is not None:
-            if field in ("latitude", "longitude"):
-                setattr(farm, field, round(value, 4))
-            elif isinstance(value, str):
-                setattr(farm, field, value.strip())
-            else:
-                setattr(farm, field, value)
+        if value is None:
+            # Optional details can be cleared with an explicit null; required ones cannot.
+            if field in CLEARABLE_FIELDS:
+                setattr(farm, field, None)
+            continue
+        if field in ("latitude", "longitude"):
+            setattr(farm, field, round(value, 4))
+        elif isinstance(value, str):
+            setattr(farm, field, value.strip())
+        else:
+            setattr(farm, field, value)
 
-    farm.updated_at = datetime.utcnow()
+    farm.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(farm)
     return farm

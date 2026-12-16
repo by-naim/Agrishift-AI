@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -36,13 +37,19 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     """Email + password দিয়ে login করবে, JWT token পাবে।"""
     user = db.query(User).filter(User.email == payload.email).first()
-    if not user or not verify_password(payload.password, user.hashed_pw):
+    if not user or not user.is_active or not verify_password(payload.password, user.hashed_pw):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
         )
     token = create_access_token({"sub": user.email})
     return {"access_token": token}
+
+
+@router.post("/token", response_model=Token)
+def login_form(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Swagger UI-এর Authorize বোতামের জন্য form login (username = email)।"""
+    return login(LoginRequest(email=form.username, password=form.password), db)
 
 
 @router.get("/me", response_model=UserOut)

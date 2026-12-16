@@ -3,7 +3,7 @@
  * Real NASA POWER API via backend: GET /api/nasa/climate
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+import { API_BASE_URL as API_BASE } from "./api";
 
 /**
  * নির্দিষ্ট district এর climate data backend থেকে fetch করে।

@@ -7,6 +7,19 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Split large libraries out of the app bundle so they cache separately.
+        manualChunks: {
+          react: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'],
+          maps: ['leaflet', 'react-leaflet'],
+          charts: ['recharts'],
+          motion: ['framer-motion'],
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     watch: {

@@ -179,3 +179,47 @@ def test_rank_crops_missing_fields_validation(client: TestClient):
     """Verifies that missing essential climate variables triggers 422 Unprocessable Entity."""
     response = client.post("/api/predictions/rank-crops", json={"location": "bogura"})
     assert response.status_code == 422
+
+
+
+def test_unknown_crop_is_rejected(client: TestClient):
+    payload = {"district": "bogura", "crop": "banana", "temp_avg": 25, "precipitation": 3,
+               "humidity": 70, "soil_moisture": 0.5}
+    r = client.post("/api/predictions/crop-suitability", json=payload)
+    assert r.status_code == 422
+    assert "banana" in r.json()["detail"]
+
+
+
+def test_crop_suitability_rejects_impossible_climate(client: TestClient):
+    base = {"district": "bogura", "crop": "rice", "temp_avg": 25, "precipitation": 3,
+            "humidity": 70, "soil_moisture": 0.5}
+    for field, bad in (("humidity", 500), ("precipitation", -50), ("temp_avg", 90), ("soil_moisture", -1)):
+        assert client.post("/api/predictions/crop-suitability", json={**base, field: bad}).status_code == 422, field
+
+
+
+def test_rank_crops_rejects_impossible_climate(client: TestClient):
+    base = {"temp_avg": 25, "precipitation": 3, "humidity": 70, "soil_moisture": 0.5}
+    assert client.post("/api/predictions/rank-crops", json=base).status_code == 200
+    assert client.post("/api/predictions/rank-crops", json={**base, "precipitation": -50}).status_code == 422
+    assert client.post("/api/predictions/rank-crops", json={**base, "humidity": 101}).status_code == 422
+
+
+
+def test_rank_crops_is_sorted_and_ranked(client: TestClient):
+    r = client.post("/api/predictions/rank-crops",
+                    json={"temp_avg": 18, "precipitation": 0.5, "humidity": 60, "soil_moisture": 0.4}).json()
+    scores = [x["score"] for x in r["recommendations"]]
+    assert scores == sorted(scores, reverse=True)
+    assert [x["rank"] for x in r["recommendations"]] == list(range(1, len(scores) + 1))
+    assert r["best_crop"] == r["recommendations"][0]["crop"]
+
+
+
+def test_ml_request_without_model_says_it_fell_back(client: TestClient, monkeypatch):
+    import app.routers.predictions as pred
+    monkeypatch.setattr(pred, "rank_crops_ml", lambda **kw: None)
+    r = client.post("/api/predictions/rank-crops",
+                    json={"temp_avg": 25, "precipitation": 3, "humidity": 70, "soil_moisture": 0.5, "use_ml": True}).json()
+    assert r["engine"] == "rule_based" and "not available" in r["note"]

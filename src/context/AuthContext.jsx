@@ -26,6 +26,7 @@
  */
 
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { isTokenExpired } from "../utils/jwt";
 import { api, getStoredToken, setStoredToken } from "../services/api";
 
 const AuthContext = createContext(null);
@@ -38,20 +39,6 @@ export function AuthProvider({ children }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState("login"); // "login" | "register"
 
-  // Check if JWT token has expired based on payload
-  const isTokenExpired = (jwtToken) => {
-    if (!jwtToken) return true;
-    try {
-      const parts = jwtToken.split(".");
-      if (parts.length !== 3) return true;
-      const payload = JSON.parse(atob(parts[1]));
-      if (!payload.exp) return false;
-      const now = Math.floor(Date.now() / 1000);
-      return payload.exp < now;
-    } catch {
-      return true;
-    }
-  };
 
   // Rehydrate and verify current user on boot
   const loadUser = useCallback(async () => {

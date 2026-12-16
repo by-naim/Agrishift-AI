@@ -1,13 +1,28 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from app.config import settings
 
 # SQLite (dev তে সহজ, production এ PostgreSQL দিতে পারো)
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False}  # SQLite এর জন্য দরকার
-)
+def engine_options(url: str) -> dict:
+    """check_same_thread শুধু SQLite বোঝে; PostgreSQL driver এই option পেলে connect করতে পারে না।"""
+    if url.startswith("sqlite"):
+        return {"connect_args": {"check_same_thread": False}}
+    return {"pool_pre_ping": True}
+
+
+engine = create_engine(settings.DATABASE_URL, **engine_options(settings.DATABASE_URL))
+
+
+def _enable_sqlite_foreign_keys(dbapi_connection, _record):
+    """SQLite ignores FOREIGN KEY / ON DELETE CASCADE unless this pragma is on."""
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+if settings.DATABASE_URL.startswith("sqlite"):
+    event.listen(engine, "connect", _enable_sqlite_foreign_keys)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
